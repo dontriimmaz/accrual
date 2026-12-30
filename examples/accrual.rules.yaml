@@ -1,0 +1,32 @@
+# Example rules for the offline demo (examples/payments.json).
+reportingCurrency: USD
+
+accounts:
+  GCFIRY65OQE7DFP5KLNS2PF2LVZMUZYJX4OZIEQ36N2IQANUB5XVYOJR: { name: "Assets:Agents:Researcher", agent: researcher }
+  CACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQLC2U: { name: "Assets:Agents:Writer", agent: writer }
+
+# Issued assets keep an issuer suffix unless you map them. Map only assets you trust.
+assets:
+  "USDC:GD6ROJBYLKQMOW3E7N4M2YBPUHMZD7PL65VRHRMO24BOVSBV5H3BQRSL": USDC
+
+# Fixed demo prices: USD per 1 unit. Replace with the rates your accountant uses.
+prices:
+  USD:
+    XLM: "0.12"
+    USDC: "1"
+
+rules:
+  - match: { counterparty: "GCATS5YOVB6ROX2WUNKGNQ2MP3GMXDMKSG2O4N5CLX3A6W4PZGZZI55U" }
+    post: "Expenses:API:Weather"
+    vendor: "Weather API"
+  - match: { counterparty: "GDWUSKGGFDI4FRXK5EBTRECZSVQSSWJHHJOGH6JWG3AUMFFMQ435DIAG" }
+    post: "Expenses:Compute"
+    vendor: "Compute Co"
+  - match: { counterparty: "CADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMSST", muxId: "7" }
+    post: "Expenses:API:Search"
+    vendor: "Search API (customer 7)"
+  - match: { counterparty: "GDFJHLAXAUMHA4OWPOB4P7YO72AQR2HMIUYFOXLXE2DZGM633K7HZDQP", direction: in }
+    post: "Equity:Funding"
+    vendor: "Treasury"
+  - match: { memoPrefix: "task:" }
+    tag: { task: "$memoSuffix" }
