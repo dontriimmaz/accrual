@@ -1,0 +1,53 @@
+{
+  "name": "accrual",
+  "version": "0.1.0",
+  "description": "Rebuild an agent's Stellar payment history into double-entry books with cost per task and tax-ready exports.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dontriimmaz/accrual.git"
+  },
+  "bin": {
+    "accrual": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "examples",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "demo": "node examples/offline-demo.mjs",
+    "testnet": "node examples/testnet.mjs"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "accounting",
+    "beancount",
+    "x402",
+    "agents"
+  ],
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
