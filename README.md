@@ -17,7 +17,8 @@ contract accounts), classifies it with a rules file you own, posts balanced
 double-entry transactions and exports them. It is a CLI and a TypeScript library
 you run yourself: no hosted service, no keys. It is read-only.
 
-Documentation: [docs/](docs/README.md).
+Documentation: [docs/](docs/README.md) (introduction, quick start, concepts with worked
+numbers, guides per role, walkthroughs, full reference, limitations and developer guide).
 
 ## Status
 
@@ -73,10 +74,10 @@ Example Beancount output (from `test/golden/example.beancount`):
 
 ```sh
 # Classic account, from Horizon (testnet by default)
-accrual sync --account G... --from 2026-11-01 --to 2026-11-30 --network mainnet
+accrual sync --account G... --from 2026-11-01 --to 2026-11-30
 
-# Contract account, from Stellar RPC events (needs an RPC URL)
-accrual sync --account C... --rpc-url https://your-rpc.example --network mainnet
+# Contract account, from Stellar RPC events (needs an RPC URL; mind the retention window)
+accrual sync --account C... --rpc-url https://your-rpc.example --start-ledger 6529401 --end-ledger 6531000
 
 accrual classify --rules accrual.rules.yaml
 accrual export   --format beancount --rules accrual.rules.yaml --out books
@@ -148,19 +149,25 @@ look-alike asset is not added to a real one. Reference:
 Node.js 22.12+, `@stellar/stellar-sdk` 17.5.0. Horizon REST and Stellar RPC
 JSON-RPC (`getEvents`, `getHealth`, `getNetwork`).
 
+Exact versions and tested environments: [docs/project/compatibility.md](docs/project/compatibility.md).
+
 ## Limitations
 
-- **Verification status.** The unit and end-to-end tests run offline against
+- **Verification status.** The unit and end-to-end tests (48) run offline against
   fake Horizon and RPC servers whose responses are shaped like the documented
-  APIs; CI does not call a live network. By hand on 2026-12-22, `npm run testnet`
-  funded two throwaway accounts with Friendbot, made two payments and synced them
-  back through public testnet Horizon (3 transfers and 2 fees, classified and
-  exported). Real `getEvents` transfer events from the public testnet RPC decoded
-  correctly. A full sync of a contract (`C...`) account through RPC, a muxed
-  `W...` event and mainnet have not been verified against a live server.
+  APIs; CI does not call a live network. By hand, `npm run testnet` funded two
+  throwaway accounts with Friendbot, made payments and synced them back through
+  public testnet Horizon (on 2026-12-22 and again on 2026-12-31). On 2026-12-31 a
+  contract (`C...`) account was also synced from the public testnet RPC: a bounded
+  range of 1,600 ledgers returned 2,554 transfers, which were classified and
+  exported. A `W...` muxed event, a map-form (CAP-0067) event from a live server,
+  mainnet, futurenet and a local network have not been verified against a live
+  server, and Beancount output has not been checked with `bean-check`. Details:
+  [docs/project/limitations.md](docs/project/limitations.md).
 - Stellar RPC keeps a limited window of events (about 7 days by default), so
   older contract-account transfers are not collected until a data-lake source
-  exists.
+  exists. Scanning the whole window of a busy contract can take many minutes
+  and prints no progress; use `--start-ledger` and `--end-ledger`.
 - Not yet implemented: Ledger-cli and QuickBooks/Xero exports, x402/MPP receipt
   import, dated historical prices, incremental sync, data-lake source. They are
   open tasks in [docs/wave-issues.md](docs/wave-issues.md).
@@ -168,11 +175,14 @@ JSON-RPC (`getEvents`, `getHealth`, `getNetwork`).
   source.
 - Only transfers that involve the synced accounts are booked. Offers, trades
   settled on the order book and liquidity pool operations are not booked.
+- Rules match the mux id of the counterparty only; the mux id of an owned
+  destination is stored but not matched.
 - Output is a starting point for an accountant, not tax advice.
 
 ## Security
 
-Accrual is read-only and needs no key. See [SECURITY.md](SECURITY.md).
+Accrual is read-only and needs no key. See [SECURITY.md](SECURITY.md). The accounting scope is described in
+[docs/project/security-and-scope.md](docs/project/security-and-scope.md).
 
 ## Related projects
 

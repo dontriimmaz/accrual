@@ -13,4 +13,5 @@ been released yet.
 - `accrual export`: Beancount and CSV.
 - `accrual report`: spending by agent, task or vendor, in native commodities and a reporting currency.
 - Offline example (`npm run demo`) and a testnet example (`npm run testnet`).
-- GitBook documentation under `docs/` and `scripts/create-issues.sh`.
+- GitBook documentation under `docs/`: introduction, concepts with worked numbers, quick start, guides for finance teams, agent builders, library users, reviewers and contributors, walkthroughs (classic account, contract account, rules file, Beancount, mux ids), full CLI, rules, data, export, library and error reference, security and accounting scope, limitations, compatibility, FAQ, troubleshooting and a developer guide.
+- `scripts/create-issues.sh`, which creates GitHub issues from `docs/wave-issues.md`.
